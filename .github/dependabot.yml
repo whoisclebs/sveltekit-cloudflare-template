@@ -7,6 +7,12 @@ updates:
     # Gives the community time to notice a bad release. Security updates do not wait.
     cooldown:
       default-days: 7
+    # Follow the Node.js version in .nvmrc and the TypeScript that the checker supports.
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     groups:
       npm:
         update-types: [minor, patch]
