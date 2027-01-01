@@ -35,8 +35,17 @@ jobs:
     needs: [test]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
+    permissions:
+      actions: read
     steps:
-      - run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+      # `needs` can say success for a job that never got a machine, so this asks for the jobs themselves.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          failed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.status == "completed" and .conclusion != "success") | .name')
+          echo "${failed:-Every job passed}"
+          [ -z "$failed" ]
 
   # Starts when the repository has the variable CLOUDFLARE_ACCOUNT_ID and the secret CLOUDFLARE_API_TOKEN.
   deploy:
